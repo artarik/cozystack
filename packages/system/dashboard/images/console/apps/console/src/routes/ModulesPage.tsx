@@ -72,7 +72,7 @@ export function ModulesPage() {
 
   // Cluster-wide TenantModule registry — carries the instance name per
   // (namespace, kind) for chip navigation targets.
-  const { data: tmList } = useK8sList<K8sResource>(TENANT_MODULES_REF)
+  const { data: tmList, error: tmError } = useK8sList<K8sResource>(TENANT_MODULES_REF)
 
   const modules = useMemo(
     () =>
@@ -145,6 +145,14 @@ export function ModulesPage() {
           Modules per tenant across everything you can access.
         </p>
       </div>
+
+      {tmError && (
+        <Section className="mb-5">
+          <p role="alert" className="px-5 py-3 text-sm text-red-700">
+            Module status is unavailable: {tmError.message}
+          </p>
+        </Section>
+      )}
 
       {visibleRoots.length === 0 || modules.length === 0 ? (
         <Section>
