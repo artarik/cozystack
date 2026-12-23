@@ -1,0 +1,29 @@
+# Lets a tenant list TenantModules across its whole subtree in one request.
+# cozystack-api returns only the namespaces where the caller may get
+# tenantmodules, so this role must never grant get: get is what the filter
+# asks the authorizer about, and granting it here would open every tenant.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tenantmodules-list
+rules:
+- apiGroups:
+  - core.cozystack.io
+  resources:
+  - tenantmodules
+  verbs:
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: tenantmodules-list-authenticated
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tenantmodules-list
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: system:authenticated
